@@ -784,7 +784,101 @@ out tags;
 
 </section>
 
+<h2>Discover More Info</h2>
 
+<section>
+
+<div class="card">
+    <h3>Explore this school further</h3>
+    <p>Discover additional details. Powered by JustDial.</p>
+
+    <a id="justdial-school-link"
+        target="_blank"
+        rel="noopener noreferrer">
+
+        <button class="btn btn-secondary">
+            Open Profile
+        </button>
+    </a>
+
+</div>
+
+</section>
+
+<script>
+async function getCityFromCoords(
+    latitude,
+    longitude
+) {
+
+    const response =
+        await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`
+        );
+
+    const data =
+        await response.json();
+
+    return (
+        data.address.city ||
+        data.address.town ||
+        data.address.municipality ||
+        data.address.village
+    );
+
+}
+
+window.addEventListener(
+    "DOMContentLoaded",
+
+    async () => {
+
+        const justdialLink =
+            document.getElementById(
+                "justdial-school-link"
+            );
+
+        if (
+            selectedSchool &&
+            selectedSchool.name
+        ) {
+
+            const city =
+                await getCityFromCoords(
+                    selectedSchool.lat,
+                    selectedSchool.lon
+                );
+
+            console.log(
+                "Detected city:",
+                city
+            );
+
+            const query =
+                selectedSchool.name
+                    .trim()
+                    .toLowerCase()
+                    .replace(
+                        /[^a-z0-9\s]/g,
+                        ""
+                    )
+                    .replace(
+                        /\s+/g,
+                        "-"
+                    );
+
+            justdialLink.href =
+                `https://www.justdial.com/${encodeURIComponent(city)}/search?q=${query}`;
+
+            console.log(
+                justdialLink.href
+            );
+
+        }
+
+    }
+);
+</script>
 <script defer src="academic_climate_conditions.js"></script>
 
 </body>

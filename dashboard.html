@@ -786,9 +786,38 @@ setTimeout(
 </script>
 
   <hr style="border: none; height: 5px; background-color: #333;">
-
   <h2>Exam Schedule</h2>
-  <p style="text-align:center;">Save and remember your exam dates using ClearNotes.</p>
+  <p>Save and remember your exam dates using ClearNotes.</p>
+
+<div
+    id="next-exam-card"
+    class="card"
+    style="
+        display:none;
+        margin:20px auto;
+        max-width:1065px;
+    "
+>
+    <h2 style="margin-top:0;">
+        Next Upcoming Exam
+    </h2>
+
+    <h3 id="next-exam-subject">
+        Loading...
+    </h3>
+
+    <p id="next-exam-date"></p>
+
+    <p
+        id="next-exam-countdown"
+        style="
+            font-size:1.1rem;
+            font-weight:700;
+            color:var(--accent);
+        "
+    ></p>
+</div>
+
   <div class="exam-schedule-wrap">
     <div class="exam-panel">
       <div class="exam-header">
@@ -904,6 +933,164 @@ setTimeout(
     const [y,m,d] = iso.split("-").map(Number);
     return new Date(y, m-1, d).toLocaleDateString(undefined, { day:"numeric", month:"long", year:"numeric" });
   }
+
+function renderNextUpcomingExam() {
+
+    const card =
+        document.getElementById(
+            "next-exam-card"
+        );
+
+    const subjectBox =
+        document.getElementById(
+            "next-exam-subject"
+        );
+
+    const dateBox =
+        document.getElementById(
+            "next-exam-date"
+        );
+
+    const countdownBox =
+        document.getElementById(
+            "next-exam-countdown"
+        );
+
+    const today =
+        new Date();
+
+    today.setHours(
+        0,
+        0,
+        0,
+        0
+    );
+
+    const upcomingEntries =
+        schedules
+        .flatMap(
+            schedule =>
+
+                schedule.entries.map(
+                    entry => ({
+
+                        ...entry,
+
+                        scheduleName:
+                            schedule.name
+
+                    })
+                )
+        )
+        .filter(
+            entry => {
+
+                const examDate =
+                    new Date(
+                        entry.date
+                    );
+
+                examDate.setHours(
+                    0,
+                    0,
+                    0,
+                    0
+                );
+
+                return (
+                    examDate >= today
+                );
+
+            }
+        )
+        .sort(
+            (
+                a,
+                b
+            ) =>
+
+                a.date.localeCompare(
+                    b.date
+                )
+
+        );
+
+    if (
+        upcomingEntries.length === 0
+    ) {
+
+        card.style.display =
+            "none";
+
+        return;
+
+    }
+
+    const nextExam =
+        upcomingEntries[0];
+
+    const examDate =
+        new Date(
+            nextExam.date
+        );
+
+    examDate.setHours(
+        0,
+        0,
+        0,
+        0
+    );
+
+    const timeDifference =
+        examDate -
+        today;
+
+    const daysLeft =
+        Math.ceil(
+            timeDifference /
+            86400000
+        );
+
+    subjectBox.textContent =
+        nextExam.subject;
+
+    dateBox.textContent =
+        `${formatDate(
+            nextExam.date
+        )} • ${
+            nextExam.scheduleName
+        }`;
+
+    if (
+        daysLeft === 0
+    ) {
+
+        countdownBox.textContent =
+            "Today";
+
+    }
+
+    else if (
+        daysLeft === 1
+    ) {
+
+        countdownBox.textContent =
+            "1 day remaining";
+
+    }
+
+    else {
+
+        countdownBox.textContent =
+            `${daysLeft} days remaining`;
+
+    }
+
+    card.style.display =
+        "block";
+
+}
+
   function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[c]));
   }
@@ -943,6 +1130,7 @@ setTimeout(
       ? `${schedules.length} examination${schedules.length === 1 ? "" : "s"} saved · ${totalDays} scheduled exam ${totalDays === 1 ? "day" : "days"} · stored locally on this device.`
       : "No saved examinations yet. Add one to start scheduling exam days.";
     renderSelector();
+    renderNextUpcomingExam();
     if (!hasSchedule) return;
     renderCalendar(); renderEntries();
   }

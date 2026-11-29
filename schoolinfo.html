@@ -119,10 +119,10 @@
 
 
 #school-location-map {
-    width: auto;
-    aspect-ratio: 3 / 6;
+    width: 200px;
+    aspect-ratio: 3 / 9;
     height: auto;
-    border-radius: 12px;
+    border-radius: --radius;
     border: 2px solid white;
     box-shadow: var(--shadow);
     background: #eee;
@@ -164,7 +164,7 @@
 
 #school-street-view {
     display: block;
-    width: 100%;
+    width: auto;
     height: 100%;
     min-height: 260px;
     flex: 1;
@@ -182,7 +182,7 @@
     line-height: 1.5;
 }
 
-@media (max-width: 650px) {
+@media (max-width: 600px) {
 
     .location-layout {
         grid-template-columns: minmax(0, 1fr);
@@ -191,7 +191,7 @@
         width: min(100%, 300px);
     }
     #school-street-view {
-        min-height: 300px;
+        min-height: 400px;
     }
 
 }

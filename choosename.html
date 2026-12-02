@@ -280,6 +280,27 @@ const db = getFirestore(app);
 const saveButton = document.getElementById("save-name");
 const nameInput = document.getElementById("name-input");
 
+function withTimeout(
+    promise,
+    milliseconds
+) {
+
+    return Promise.race([
+        promise,
+        new Promise(
+            (_, reject) =>
+                setTimeout(
+                    () => reject(
+                        new Error(
+                            "Operation timed out"
+                        )
+                    ),
+                    milliseconds
+                )
+        )
+    ]);
+}
+
 saveButton.addEventListener("click", async () => {
 
     console.log("Button clicked");
@@ -293,7 +314,6 @@ saveButton.addEventListener("click", async () => {
     );
 
     if (!studentName) {
-
         console.warn(
             "Name field was empty"
         );
@@ -303,7 +323,6 @@ saveButton.addEventListener("click", async () => {
         );
 
         return;
-
     }
 
     localStorage.setItem(
@@ -322,8 +341,11 @@ saveButton.addEventListener("click", async () => {
             "Step 1: Starting anonymous sign-in"
         );
 
-        const userCredential =
-            await signInAnonymously(auth);
+const userCredential =
+    await withTimeout(
+        signInAnonymously(auth),
+        10000
+    );
 
         console.log(
             "Step 2: Anonymous sign-in completed"
@@ -400,49 +422,53 @@ saveButton.addEventListener("click", async () => {
             "Step 4: Writing user document to Firestore"
         );
 
-        await setDoc(
-            doc(
-                db,
-                "users",
-                userId
-            ),
-            {
+        await withTimeout(
 
-                uid: userId,
+    setDoc(
+        doc(
+            db,
+            "users",
+            userId
+        ),
+        {
+            uid: userId,
 
-                name: studentName,
+            name: studentName,
 
-                school:
-                    school?.name ||
-                    "Unknown",
+            school:
+                school?.name ||
+                "Unknown",
 
-                address:
-                    school?.address ||
-                    "Unknown",
+            address:
+                school?.address ||
+                "Unknown",
 
-                grade:
-                    grade ||
-                    "Unknown",
+            grade:
+                grade ||
+                "Unknown",
 
-                section:
-                    section ||
-                    "Unknown",
+            section:
+                section ||
+                "Unknown",
 
-                status:
-                    "active",
+            status:
+                "active",
 
-                reports:
-                    0,
+            reports:
+                0,
 
-                trustScore:
-                    100,
+            trustScore:
+                100,
 
-                createdAt:
-                    new Date()
-                        .toISOString()
+            createdAt:
+                new Date()
+                    .toISOString()
+        }
+    ),
 
-            }
-        );
+    10000
+
+);
 
         console.log(
             "Step 5: Firestore write completed"
